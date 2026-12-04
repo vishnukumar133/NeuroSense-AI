@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroSense AI | Student Wellbeing Prototype</title>
+<style>
+  :root {
+    --navy: #101a3a;
+    --blue: #4263eb;
+    --cyan: #45d6e8;
+    --purple: #8b5cf6;
+    --ink: #202944;
+    --muted: #68738e;
+    --card: #ffffff;
+    --bg: #f3f6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, #eef3ff, #f8f5ff 55%, #eafcff);
+    min-height: 100vh;
+  }
+  header {
+    color: white;
+    padding: 28px 20px 54px;
+    background: linear-gradient(120deg, #111b40, #273d86 62%, #5639a6);
+  }
+  .top { max-width: 980px; margin: auto; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .logo {
+    width:48px; height:48px; border-radius:15px;
+    display:grid; place-items:center; font-size:25px;
+    background: linear-gradient(135deg, var(--cyan), #6f7cff);
+    box-shadow: 0 8px 24px #0003;
+  }
+  h1 { margin:0; font-size: clamp(25px, 4vw, 36px); }
+  .subtitle { color:#dbe5ff; margin:8px 0 0; line-height:1.5; }
+  main { max-width:980px; margin:-30px auto 40px; padding:0 18px; }
+  .layout { display:grid; grid-template-columns:1.15fr .85fr; gap:18px; }
+  .card {
+    background:var(--card); border:1px solid #e5eaff; border-radius:20px;
+    padding:24px; box-shadow:0 12px 35px #23356d12;
+  }
+  h2 { margin:0 0 8px; font-size:21px; color:var(--navy); }
+  .help { color:var(--muted); line-height:1.55; margin:0 0 20px; font-size:14px; }
+  label { display:block; font-weight:700; margin:18px 0 9px; }
+  select {
+    width:100%; padding:13px 14px; border:1px solid #d7def3; border-radius:12px;
+    background:#fbfcff; color:var(--ink); font-size:15px;
+  }
+  .choices { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .choice {
+    border:1px solid #dce3f7; border-radius:13px; padding:12px;
+    background:#fbfcff; cursor:pointer; text-align:left; font-size:14px;
+    color:var(--ink); transition:.15s;
+  }
+  .choice:hover { border-color:var(--blue); background:#f4f6ff; }
+  .choice.selected { border:2px solid var(--blue); background:#eef2ff; padding:11px; }
+  button.primary {
+    margin-top:22px; width:100%; border:0; border-radius:13px; padding:14px;
+    background:linear-gradient(100deg,var(--blue),var(--purple)); color:white;
+    font-size:16px; font-weight:700; cursor:pointer;
+  }
+  button.primary:hover { filter:brightness(1.06); }
+  .result {
+    min-height:265px; display:flex; flex-direction:column; justify-content:center;
+    border-radius:16px; padding:20px; background:linear-gradient(145deg,#f1f6ff,#f7f1ff);
+  }
+  .result-icon { font-size:34px; margin-bottom:10px; }
+  .result h3 { margin:0 0 8px; color:var(--navy); font-size:20px; }
+  .result p { margin:0; line-height:1.6; color:#53607d; }
+  .pill {
+    display:inline-block; margin-top:15px; border-radius:20px; padding:7px 11px;
+    background:#e5faff; color:#176779; font-size:12px; font-weight:700;
+  }
+  .tips { margin:16px 0 0; padding-left:19px; color:#53607d; line-height:1.8; }
+  .notice {
+    margin-top:18px; padding:14px 16px; border-radius:13px;
+    background:#fff8e8; border:1px solid #f4e2b8; color:#73551b;
+    font-size:13px; line-height:1.55;
+  }
+  footer { text-align:center; color:#75809a; font-size:12px; padding:0 18px 28px; }
+  @media(max-width:720px) {
+    .layout { grid-template-columns:1fr; }
+    header { padding-bottom:48px; }
+    .card { padding:20px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🧠</div>
+      <div>
+        <h1>NeuroSense AI</h1>
+        <div class="subtitle">A simple student wellbeing and daily mood reflection prototype</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="layout">
+    <section class="card">
+      <h2>Daily Check-in</h2>
+      <p class="help">Choose the option that best describes how you feel right now. This demo gives general wellbeing suggestions only.</p>
+
+      <label for="mood">How are you feeling today?</label>
+      <select id="mood">
+        <option value="happy">Happy / positive</option>
+        <option value="calm">Calm / relaxed</option>
+        <option value="okay">Okay / normal</option>
+        <option value="tired">Tired / low energy</option>
+        <option value="worried">Worried / under pressure</option>
+      </select>
+
+      <label>How is your energy today?</label>
+      <div class="choices" id="energyChoices">
+        <button class="choice selected" data-energy="high" type="button">⚡ High energy</button>
+        <button class="choice" data-energy="medium" type="button">🙂 Medium energy</button>
+        <button class="choice" data-energy="low" type="button">🌙 Low energy</button>
+        <button class="choice" data-energy="unsure" type="button">🤔 Not sure</button>
+      </div>
+
+      <button class="primary" id="checkIn" type="button">Show my reflection</button>
+    </section>
+
+    <section class="card">
+      <h2>Your Reflection</h2>
+      <p class="help">Your result will appear here after you complete the check-in.</p>
+      <div class="result" id="result" aria-live="polite">
+        <div class="result-icon">✨</div>
+        <h3>Welcome to NeuroSense AI</h3>
+        <p>Select your mood and energy, then choose “Show my reflection” to see a simple suggestion.</p>
+        <span class="pill">Personal reflection • Not a diagnosis</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="notice">
+    <strong>Important:</strong> This is a student project prototype, not a medical or mental-health assessment tool. It does not detect emotions, diagnose stress, or analyse your face or voice. Your selections are used only to display a suggestion on this page and are not saved or sent anywhere.
+  </div>
+</main>
+
+<footer>NeuroSense AI • Educational prototype</footer>
+
+<script>
+  let selectedEnergy = "high";
+
+  document.querySelectorAll(".choice").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".choice").forEach((item) => item.classList.remove("selected"));
+      button.classList.add("selected");
+      selectedEnergy = button.dataset.energy;
+    });
+  });
+
+  const reflections = {
+    happy: {
+      title: "Keep enjoying the positive moment!",
+      icon: "🌟",
+      text: "It sounds like today feels positive for you. You could use this time to work on a task you enjoy or connect with someone supportive.",
+      tips: ["Notice what helped make today feel good.", "Take a short break between study sessions."]
+    },
+    calm: {
+      title: "A calm moment can be useful.",
+      icon: "🌿",
+      text: "You may want to use this relaxed time for steady work, reading, or another activity that matters to you.",
+      tips: ["Continue at a comfortable pace.", "Remember to take regular breaks."]
+    },
+    okay: {
+      title: "One step at a time.",
+      icon: "☀️",
+      text: "Feeling okay is a perfectly valid check-in. Choose one small task and give yourself enough time to complete it.",
+      tips: ["Make a short and realistic to-do list.", "Take a screen break when needed."]
+    },
+    tired: {
+      title: "Give yourself a little space to recharge.",
+      icon: "🌙",
+      text: "If you are feeling tired, consider slowing down for a while. Rest, water, food, and a comfortable routine can support everyday wellbeing.",
+      tips: ["Take a short rest if possible.", "Break a large task into smaller steps."]
+    },
+    worried: {
+      title: "Pause and take things step by step.",
+      icon: "💙",
+      text: "If something is on your mind, it may help to talk with someone you trust and focus on one manageable next step.",
+      tips: ["Try a few slow, comfortable breaths.", "Ask a trusted person for support if you need it."]
+    }
+  };
+
+  document.getElementById("checkIn").addEventListener("click", () => {
+    const mood = document.getElementById("mood").value;
+    const item = reflections[mood];
+    let energyNote = "";
+    if (selectedEnergy === "low") {
+      energyNote = " Since your energy feels low, keep your next task small and allow time to rest.";
+    } else if (selectedEnergy === "high") {
+      energyNote = " If you have energy, you could use it for one task that is important to you.";
+    } else if (selectedEnergy === "medium") {
+      energyNote = " A balanced pace with short breaks may work well today.";
+    } else {
+      energyNote = " It is okay if you are not sure; you can simply take the day one step at a time.";
+    }
+
+    document.getElementById("result").innerHTML = `
+      <div class="result-icon">${item.icon}</div>
+      <h3>${item.title}</h3>
+      <p>${item.text}${energyNote}</p>
+      <ul class="tips">${item.tips.map(tip => `<li>${tip}</li>`).join("")}</ul>
+      <span class="pill">General suggestion • Not a diagnosis</span>
+    `;
+  });
+</script>
+</body>
+</html>
