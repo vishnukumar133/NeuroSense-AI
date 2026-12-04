@@ -1,1 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a35">
+  <title>NeuroSense AI | Daily Wellbeing Check-in</title>
+  <style>
+    :root{
+      --navy:#101a35;--navy2:#18284d;--blue:#4169e1;--cyan:#43c7d9;
+      --purple:#8264e8;--ink:#202b45;--muted:#68758e;--line:#e5eaf4;
+      --paper:#ffffff;--bg:#f4f7fc;--soft:#f0f4ff;--shadow:0 18px 55px rgba(24,40,77,.09);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+    .topbar{height:72px;background:var(--navy);color:#fff;display:flex;align-items:center}
+    .nav{width:min(1120px,calc(100% - 40px));margin:auto;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:.2px}
+    .brand-mark{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),#657cf4);font-size:21px}
+    .brand small{display:block;color:#aebcda;font-size:10px;letter-spacing:1.5px;font-weight:600;margin-top:2px}
+    .nav-tag{font-size:12px;color:#d4def5;border:1px solid #435274;border-radius:30px;padding:8px 13px}
+    .hero{background:linear-gradient(118deg,#101a35 0%,#1b3264 58%,#443a87 100%);color:white;padding:54px 20px 86px;position:relative;overflow:hidden}
+    .hero:before,.hero:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.10);border-radius:50%;pointer-events:none}
+    .hero:before{width:330px;height:330px;right:5%;top:-205px}
+    .hero:after{width:470px;height:470px;right:-80px;bottom:-390px}
+    .hero-inner{width:min(1120px,100%);margin:auto;position:relative;z-index:1}
+    .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#9eeaf1;font-weight:800}
+    h1{font-size:clamp(30px,5vw,48px);line-height:1.12;margin:13px 0 13px;letter-spacing:-1.3px}
+    .hero p{max-width:650px;color:#d5def3;font-size:16px;line-height:1.7;margin:0}
+    .hero-note{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:9px 13px;border-radius:30px;background:#ffffff12;border:1px solid #ffffff24;color:#e6edff;font-size:12px}
+    main{width:min(1120px,calc(100% - 40px));margin:-43px auto 48px;position:relative;z-index:2}
+    .workspace{display:grid;grid-template-columns:1.04fr .96fr;gap:20px;align-items:stretch}
+    .panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:27px}
+    .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:23px}
+    .step{font-size:11px;color:var(--blue);background:#eef2ff;border-radius:30px;padding:7px 10px;font-weight:800;white-space:nowrap}
+    h2{font-size:20px;letter-spacing:-.3px;margin:0 0 7px;color:var(--navy)}
+    .desc{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+    .field-label{display:block;font-size:13px;font-weight:750;color:#33415e;margin:22px 0 10px}
+    select{width:100%;border:1px solid #dce3ef;border-radius:12px;padding:13px 14px;font:inherit;font-size:14px;color:var(--ink);background:#fbfcff;outline:none}
+    select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4169e11a}
+    .mood-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .mood-btn{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #e0e6f1;border-radius:12px;background:#fff;padding:12px;cursor:pointer;color:var(--ink);font:inherit;font-size:13px;transition:.16s}
+    .mood-btn .emoji{font-size:19px}
+    .mood-btn:hover{border-color:#9aabeb;background:#f8f9ff}
+    .mood-btn.active{border:1.5px solid var(--blue);background:#f0f3ff;box-shadow:0 0 0 2px #4169e10c}
+    .energy-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .energy-btn{border:1px solid #e0e6f1;border-radius:11px;background:#fff;padding:11px 6px;cursor:pointer;font:inherit;color:#45516b;font-size:12px}
+    .energy-btn.active{border-color:var(--purple);background:#f5f1ff;color:#5339ae;font-weight:750}
+    .primary{width:100%;border:0;border-radius:12px;margin-top:25px;padding:15px;background:linear-gradient(100deg,var(--blue),var(--purple));color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px #5369ce30}
+    .primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+    .result-panel{display:flex;flex-direction:column}
+    .result-box{flex:1;min-height:330px;border-radius:16px;background:linear-gradient(145deg,#f2f6ff,#f7f4ff);border:1px solid #e9edfa;padding:23px;display:flex;flex-direction:column;justify-content:center}
+    .result-icon{width:54px;height:54px;border-radius:17px;background:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 5px 18px #263e7612;margin-bottom:17px}
+    .result-box h3{font-size:20px;color:var(--navy);margin:0 0 9px}
+    .result-box p{font-size:13px;line-height:1.75;color:#596681;margin:0}
+    .suggestion-title{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;font-weight:850;color:#66749a;margin:20px 0 9px}
+    .suggestions{margin:0;padding-left:18px;color:#52617f;font-size:13px;line-height:1.9}
+    .status{display:inline-flex;align-self:flex-start;margin-top:18px;background:#e7f8f8;color:#23717a;border-radius:30px;padding:7px 10px;font-size:10px;font-weight:800;letter-spacing:.2px}
+    .privacy{display:flex;gap:12px;align-items:flex-start;margin-top:20px;padding:16px 18px;border:1px solid #dce9f2;background:#f7fbff;border-radius:14px;color:#5a6b82;font-size:12px;line-height:1.65}
+    .privacy-icon{font-size:18px}
+    .privacy strong{color:#33445f}
+    footer{text-align:center;color:#8993a7;font-size:11px;padding:0 20px 28px}
+    @media(max-width:760px){.workspace{grid-template-columns:1fr}.hero{padding:43px 20px 75px}.panel{padding:21px}.result-box{min-height:290px}}
+    @media(max-width:420px){.nav{width:calc(100% - 28px)}main{width:calc(100% - 26px)}.mood-grid{grid-template-columns:1fr 1fr}.mood-btn{padding:10px 8px;font-size:12px}.nav-tag{font-size:10px}.panel-head{margin-bottom:18px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🧠</div>
+        <div>NeuroSense AI<small>STUDENT WELLBEING PROJECT</small></div>
+      </div>
+      <div class="nav-tag">Interactive Prototype</div>
+    </div>
+  </header>
 
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">Understand your day • One check-in at a time</div>
+      <h1>A little check-in.<br> A clearer next step.</h1>
+      <p>NeuroSense AI is a student project prototype that helps you reflect on your current mood and energy, with simple everyday wellbeing suggestions.</p>
+      <div class="hero-note"><span>✦</span> Simple • Private • Easy to use</div>
+    </div>
+  </section>
+
+  <main>
+    <div class="workspace">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Daily check-in</h2>
+            <p class="desc">Take a moment to choose what feels closest to your day.</p>
+          </div>
+          <span class="step">STEP 01</span>
+        </div>
+
+        <label class="field-label">How are you feeling right now?</label>
+        <div class="mood-grid" id="moodGrid">
+          <button class="mood-btn active" type="button" data-mood="positive"><span class="emoji">😊</span> Positive</button>
+          <button class="mood-btn" type="button" data-mood="calm"><span class="emoji">🌿</span> Calm</button>
+          <button class="mood-btn" type="button" data-mood="okay"><span class="emoji">🙂</span> Just okay</button>
+          <button class="mood-btn" type="button" data-mood="tired"><span class="emoji">🌙</span> Tired</button>
+          <button class="mood-btn" type="button" data-mood="worried"><span class="emoji">💭</span> Worried</button>
+          <button class="mood-btn" type="button" data-mood="unsure"><span class="emoji">🤔</span> Not sure</button>
+        </div>
+
+        <label class="field-label" for="energy">How is your energy level?</label>
+        <select id="energy">
+          <option value="high">High — I feel active</option>
+          <option value="medium" selected>Medium — I feel steady</option>
+          <option value="low">Low — I feel tired</option>
+          <option value="unsure">Not sure</option>
+        </select>
+
+        <button class="primary" id="generate" type="button">View my reflection <span aria-hidden="true">→</span></button>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Your reflection</h2>
+            <p class="desc">A gentle suggestion based on your check-in.</p>
+          </div>
+          <span class="step">STEP 02</span>
+        </div>
+        <div class="result-box" id="result" aria-live="polite">
+          <div class="result-icon">✨</div>
+          <h3>Your day, your pace.</h3>
+          <p>Complete the check-in and select “View my reflection”. Your suggestion will appear here.</p>
+          <span class="status">PERSONAL REFLECTION</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="privacy">
+      <div class="privacy-icon" aria-hidden="true">🔒</div>
+      <div><strong>Privacy and responsible use</strong><br>
+      This is an educational prototype, not a medical or mental-health assessment. It does not detect emotions or diagnose stress. Your selections are processed only in this browser page; they are not saved or sent to a server.</div>
+    </div>
+  </main>
+
+  <footer>NeuroSense AI • Student project prototype • Designed for learning and demonstration</footer>
+
+  <script>
+    let selectedMood = "positive";
+
+    const moodMessages = {
+      positive: {
+        icon: "🌟", title: "Keep building on the good moment.",
+        message: "You selected a positive mood. You could use this moment to work on a task you enjoy or connect with someone supportive.",
+        tips: ["Notice what has helped your day go well.", "Keep a comfortable balance between work and breaks."]
+      },
+      calm: {
+        icon: "🌿", title: "Make space for steady progress.",
+        message: "You selected calm. A relaxed moment can be a good time for reading, planning, or completing one task at a comfortable pace.",
+        tips: ["Choose one realistic task to focus on.", "Take regular breaks while studying."]
+      },
+      okay: {
+        icon: "☀️", title: "One small step is enough to begin.",
+        message: "You selected just okay. You do not need to have a perfect day. Start with one manageable activity and take it step by step.",
+        tips: ["Write down one important task.", "Give yourself time to complete it."]
+      },
+      tired: {
+        icon: "🌙", title: "A pause can be productive too.",
+        message: "You selected tired. If possible, slow down for a while and give yourself time to rest. Everyday basics like water, food and sleep can support wellbeing.",
+        tips: ["Take a short break if you can.", "Divide larger tasks into smaller parts."]
+      },
+      worried: {
+        icon: "💙", title: "Take the next step gently.",
+        message: "You selected worried. It may help to pause, focus on one manageable next step, or speak with someone you trust.",
+        tips: ["Try a few slow, comfortable breaths.", "Ask a trusted person for support if you need it."]
+      },
+      unsure: {
+        icon: "✨", title: "It is okay not to have an answer.",
+        message: "You selected not sure. You can take a little time, notice what you need right now, and choose a simple next step.",
+        tips: ["Give yourself a quiet moment.", "Choose an activity that feels manageable."]
+      }
+    };
+
+    document.querySelectorAll(".mood-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".mood-btn").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        selectedMood = button.dataset.mood;
+      });
+    });
+
+    document.getElementById("generate").addEventListener("click", () => {
+      const data = moodMessages[selectedMood];
+      const energy = document.getElementById("energy").value;
+      let energyText = {
+        high: "Your energy feels high, so you may want to use it for one useful activity.",
+        medium: "A steady pace with short breaks may suit you today.",
+        low: "Since your energy feels low, keep your next task small and allow time to rest.",
+        unsure: "If your energy is unclear, take the day one step at a time."
+      }[energy];
+
+      const result = document.getElementById("result");
+      result.replaceChildren();
+
+      const icon = document.createElement("div");
+      icon.className = "result-icon";
+      icon.textContent = data.icon;
+
+      const title = document.createElement("h3");
+      title.textContent = data.title;
+
+      const message = document.createElement("p");
+      message.textContent = data.message + " " + energyText;
+
+      const tipTitle = document.createElement("div");
+      tipTitle.className = "suggestion-title";
+      tipTitle.textContent = "Small suggestions";
+
+      const list = document.createElement("ul");
+      list.className = "suggestions";
+      data.tips.forEach(tip => {
+        const li = document.createElement("li");
+        li.textContent = tip;
+        list.appendChild(li);
+      });
+
+      const status = document.createElement("span");
+      status.className = "status";
+      status.textContent = "GENERAL SUGGESTION • NOT A DIAGNOSIS";
+
+      result.append(icon, title, message, tipTitle, list, status);
+    });
+  </script>
+</body>
+</html>
